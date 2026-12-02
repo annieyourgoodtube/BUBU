@@ -3,219 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>急診藥局 → 第二院區身心科　藥品傳送看板</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<title>急診藥局 → 第二院區身心科 藥品傳送看板</title>
 <style>
 :root{
-  --bg:#0c1512; --panel:#13211c; --row:#182a24; --line:#274038;
-  --ink:#f2f7f4; --mute:#8fa69c; --brand:#58c79b;
-  --amber:#ffc24a; --soon:#ff7a59; --ok:#6fd6a3;
-  --u:min(1vh,.5625vw);            /* 版面單位：以 16:9 橫式螢幕為準 */
+  --bg:#000; --panel:#0d0f12; --card:#16191e; --line:#2a2f37;
+  --ink:#fff; --mute:#9aa3ad; --go:#ffc233; --ok:#37d67a; --err:#ff6b5e;
 }
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;overflow:hidden;
-  display:grid;grid-template-rows:auto 1fr auto;height:100vh}
-.num{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:Arial,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+body{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;padding:1.2vh 1.4vw 0.6vh;gap:1vh}
+.num{font-variant-numeric:tabular-nums}
 
-/* 頂列：標題｜日期｜時間 */
-header{padding:calc(var(--u)*1.2) calc(var(--u)*3.5) calc(var(--u)*1.4);border-bottom:2px solid var(--line);background:var(--panel)}
-.ttl{font-size:min(calc(var(--u)*8.4),4.7vw);font-weight:900;line-height:1.2;text-align:center;white-space:nowrap;letter-spacing:.02em}
-.ttl i{font-style:normal;color:var(--amber);margin:0 .2em}
-.dt{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*4);white-space:nowrap;margin-top:calc(var(--u)*.6)}
-#date{font-size:calc(var(--u)*7);font-weight:700}
-#date span{font-size:.6em;font-weight:500;color:var(--mute);margin-left:.3em}
-#clock{font-size:calc(var(--u)*9.5);color:var(--brand);line-height:1}
-#clock i{font-style:normal;font-size:.5em;color:var(--mute);margin-left:.15em}
+h1{font-size:min(4.3vw,9vh);font-weight:700;line-height:1.1;text-align:center;white-space:nowrap;letter-spacing:.02em}
+.sub{display:flex;justify-content:center;align-items:baseline;gap:3vw;line-height:1}
+.date{font-size:min(3vw,6vh);font-weight:700;color:#dfe5ea}
+.clock{font-size:min(3.6vw,7vh);font-weight:700;color:var(--go)}
+.net{margin-left:2em;color:var(--mute)}
+.net.bad{color:var(--err)}
 
-/* 主區 */
-main{display:grid;grid-template-columns:1fr calc(var(--u)*44);gap:calc(var(--u)*2.5);
-  padding:calc(var(--u)*1.8) calc(var(--u)*3.5);min-height:0}
-section{display:flex;flex-direction:column;min-height:0;min-width:0}
-h2{margin:0 0 calc(var(--u)*1);font-size:calc(var(--u)*4);white-space:nowrap;font-weight:700;display:flex;align-items:baseline;gap:.6em}
-h2 em{font-style:normal;font-size:.7em;font-weight:400;color:var(--mute)}
-h2 .dot{width:.55em;height:.55em;border-radius:50%;background:var(--amber);align-self:center;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.25}}
+main{display:grid;grid-template-columns:40fr 60fr;gap:1.2vw;min-height:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:1vw;
+  display:grid;grid-template-rows:auto 1fr;min-height:0;min-width:0;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:baseline;
+  padding:1vh 1.2vw;font-size:min(2.6vw,5vh);font-weight:700;border-bottom:1px solid var(--line)}
+.head small{font-size:.55em;color:var(--mute);font-weight:400}
+#go .head{color:var(--go)} #done .head{color:var(--ok)}
 
-.cols,.row{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*19) calc(var(--u)*19) calc(var(--u)*29);align-items:center;column-gap:calc(var(--u)*2)}
-.cols{font-size:calc(var(--u)*3);font-weight:700;white-space:nowrap;color:var(--mute);padding:0 calc(var(--u)*3) calc(var(--u)*.8)}
-.cols div:last-child,.row .eta{text-align:right}
-#live{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*1.4);min-height:0;--s:1}
-.row{position:relative;flex:1 1 0;max-height:calc(var(--u)*21);min-height:0;overflow:hidden;
-  background:var(--row);border:1px solid var(--line);border-left:calc(var(--u)*1.2) solid var(--amber);
-  border-radius:calc(var(--u)*1.6);padding:0 calc(var(--u)*3)}
-.row .no{font-size:calc(var(--u)*12.5*var(--s));line-height:1;white-space:nowrap}
-.row .no.long{font-size:calc(var(--u)*10.5*var(--s))}
-.row .no small{display:block;font:500 calc(var(--u)*2.4*var(--s))/1.2 "Noto Sans TC",sans-serif;color:var(--mute);letter-spacing:0}
-.row .t{font-size:calc(var(--u)*7*var(--s));color:var(--ink);line-height:1}
-.row .t em{display:block;width:max-content;margin-top:.35em;font:700 calc(var(--u)*2.6*var(--s))/1 "Noto Sans TC",sans-serif;letter-spacing:0;background:var(--amber);color:#1c1700;border-radius:.3em;padding:.25em .5em}
-.row .t.due{color:var(--amber)}
-.row .eta{font-size:calc(var(--u)*5*var(--s));font-weight:700;color:var(--amber);white-space:nowrap}
-.row .eta b{font:700 calc(var(--u)*13*var(--s))/1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;margin:0 .08em}
-.row.soon{border-left-color:var(--soon)}
-.row.soon .eta{color:var(--soon);font-size:calc(var(--u)*7*var(--s));animation:pulse 1s infinite}
-.row .bar{position:absolute;left:0;bottom:0;height:calc(var(--u)*.7);background:var(--amber);opacity:.75;transition:width 1s linear}
-.row.soon .bar{background:var(--soon)}
-.row.in{animation:in .6s ease}
-@keyframes in{from{background:#3a5a3f;transform:translateY(-6px)}to{transform:none}}
-.more{font-size:calc(var(--u)*2.6);color:var(--mute);text-align:center}
-.idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;
-  border:2px dashed var(--line);border-radius:calc(var(--u)*1.6);color:var(--mute);font-size:calc(var(--u)*5)}
-.idle small{font-size:.5em}
+/* 左：已出發 */
+#goList{display:flex;flex-direction:column;gap:1vh;padding:1vh 1vw;min-height:0;overflow:hidden}
+.trip{background:var(--card);border-left:.6vw solid var(--go);border-radius:.8vw;padding:.8vh 1vw .4vh;flex:0 0 auto}
+.trip .r1{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;white-space:nowrap}
+.trip .no{font-size:min(4.6vw,8.5vh);font-weight:700;line-height:1}
+.trip .eta{font-size:min(2.2vw,4.4vh);font-weight:700;color:var(--go)}
+.trip .eta b{font-size:1.9em;margin:0 .1em}
+.trip .r2{font-size:min(1.7vw,3.3vh);color:#d5dbe1;margin-top:.5vh;white-space:nowrap}
+.trip .r2 span{color:var(--mute);margin-right:.4em}
+.trip .r2 i{font-style:normal;margin:0 .9em;color:var(--mute)}
+.track{position:relative;height:6.4vh;margin-top:0}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:.5vh;height:.5vh;border-radius:1vh;background:#30363f}
+.track .fill{position:absolute;left:0;bottom:.5vh;height:.5vh;border-radius:1vh;background:var(--go);transition:width 1s linear}
+.track .run{position:absolute;bottom:.4vh;height:6vh;width:7.1vh;transform:translateX(-50%);transition:left 1s linear}
+.run svg,.run img{height:100%;width:100%;animation:hop .36s ease-in-out infinite alternate}
+.run .la{animation:la .36s linear infinite alternate;transform-origin:22px 34px}
+.run .lb{animation:lb .36s linear infinite alternate;transform-origin:30px 34px}
+@keyframes hop{to{transform:translateY(-.7vh)}}
+@keyframes la{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
+@keyframes lb{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
+.more{font-size:min(1.6vw,3vh);color:var(--mute);text-align:center}
+.empty{margin:auto;font-size:min(2vw,4vh);color:var(--mute);text-align:center}
 
-/* 已送達 */
-#doneBox{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.6) calc(var(--u)*2.2)}
-#doneBox h2{font-size:calc(var(--u)*3.4);flex-wrap:wrap}
-#done{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.d{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:calc(var(--u)*1.5);
-  padding:calc(var(--u)*1.1) 0;border-bottom:1px solid var(--line)}
-.d .no{font-size:calc(var(--u)*6.8);color:var(--ok);white-space:nowrap}
-.d .no.long{font-size:calc(var(--u)*5.6)}
-.d .no small{font:500 calc(var(--u)*2) "Noto Sans TC",sans-serif;color:var(--mute);margin-left:.4em}
-.d .at{font-size:calc(var(--u)*2.3);color:var(--mute);text-align:right;white-space:nowrap}
-.d .at b{font:700 calc(var(--u)*5.4)/1.1 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
-.d.new .no::after{content:"剛到";font:700 calc(var(--u)*2) "Noto Sans TC",sans-serif;background:var(--ok);color:#0c1512;
-  padding:.1em .5em;border-radius:99px;margin-left:.6em;vertical-align:middle;letter-spacing:0}
-.none{color:var(--mute);font-size:calc(var(--u)*2.8);padding:calc(var(--u)*3) 0;text-align:center}
+/* 右：預計已到達（兩排） */
+#doneList{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr);grid-auto-flow:column;
+  gap:1vh 1vw;padding:1vh 1vw;min-height:0;overflow:hidden}
+.arr{background:var(--card);border-left:.5vw solid var(--ok);border-radius:.8vw;padding:0 1vw;
+  display:flex;justify-content:space-between;align-items:center;gap:.8vw;min-width:0;min-height:0;white-space:nowrap;overflow:hidden}
+.arr .no{font-size:min(3.4vw,7vh);font-weight:700;line-height:1}
+.arr .at{font-size:min(1.9vw,3.8vh);color:var(--ok);font-weight:700}
+.arr .at b{font-size:1.25em;color:#fff;margin-left:.3em}
+.arr.blank{border-left-color:var(--line);background:#0f1114}
 
-footer{display:flex;justify-content:space-between;gap:1em;padding:calc(var(--u)*1.1) calc(var(--u)*3.5);
-  font-size:calc(var(--u)*2);color:var(--mute);border-top:1px solid var(--line)}
-#st.err{color:var(--soon);font-weight:700}
+footer{font-size:min(1vw,2vh);color:#6d7680;text-align:center}
 </style>
 </head>
 <body>
-<header>
-  <div class="ttl">急診藥局<i>→</i>第二院區身心科　藥品傳送看板</div>
-  <div class="dt"><div id="date"></div><div id="clock" class="num"></div></div>
-</header>
+<h1>急診藥局 → 第二院區身心科　藥品傳送看板</h1>
+<div class="sub"><span class="date num" id="date"></span><span class="clock num" id="clock"></span></div>
 
 <main>
-  <section>
-    <h2><span class="dot"></span>已出發・傳送中 <em id="liveN"></em></h2>
-    <div class="cols"><div>領藥號</div><div>刷入時間</div><div>預計送達</div><div>預計到達二院區</div></div>
-    <div id="live"></div>
+  <section id="go">
+    <div class="head"><span>已出發</span><small id="goN"></small></div>
+    <div id="goList"></div>
   </section>
-  <section id="doneBox">
-    <h2>預計已到達二院區 <em id="doneN"></em></h2>
-    <div id="done"></div>
+  <section id="done">
+    <div class="head"><span>預計已到達</span><small id="doneN"></small></div>
+    <div id="doneList"></div>
   </section>
 </main>
-
-<footer><span id="st">連線中…</span><span>台中慈濟醫院 藥學部｜刷入後 <span id="mins"></span> 分鐘視為到達（推估，非實際簽收）｜許文馨 藥師製作　2026.12</span></footer>
+<footer>台中慈濟醫院藥學部｜製作：許文馨藥師｜指導：陳綺華部主任、李雅蓁主任｜2026 年 12 月<span class="net" id="net">連線中…</span></footer>
 
 <script>
-(function(){
 /* ===== 設定 ===== */
-var API = 'https://script.google.com/macros/s/AKfycbyAmS2i72g10Py3MxnfPwuHcdXdY4RzQsw7anPJ6_RsUltDVVmWlABNvaPGCjmabSYc/exec';
-var TRAVEL_MIN = 5;      // 刷入後幾分鐘送達
-var POLL_SEC   = 10;     // 幾秒抓一次試算表
-var MAX_LIVE   = 6;      // 傳送中最多顯示幾列
-var MAX_DONE   = 6;      // 已送達最多顯示幾筆
-/* 網址參數可覆寫：?api=…/exec　?min=5　?demo=1 */
-var qs = new URLSearchParams(location.search);
-if (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(qs.get('api') || '')) API = qs.get('api');
-if (+qs.get('min') > 0) TRAVEL_MIN = +qs.get('min');
-var DEMO = qs.get('demo') === '1';
-var TRAVEL = TRAVEL_MIN * 60000;
+const SOURCE_PAGE  = 'https://annieyourgoodtube.github.io/TRANSFER/';   // 刷入工具；看板會自動讀取它使用的試算表後端
+const FALLBACK_API = 'https://script.google.com/macros/s/AKfycbyAmS2i72g10Py3MxnfPwuHcdXdY4RzQsw7anPJ6_RsUltDVVmWlABNvaPGCjmabSYc/exec'; // 讀不到刷入工具時才用
+const TRAVEL_MIN = 5;      // 預計送達 = 刷入時間 + 5 分鐘
+const POLL_SEC   = 15;     // 每幾秒向試算表更新
+const MAX_GO     = 3;      // 左欄最多顯示幾筆
+const DONE_SLOTS = 10;     // 右欄格數（兩排 × 5）
+const RUNNER_IMG = '';     // 想換成自己的角色圖：填圖片網址或檔名（例 'runner.gif'）
 
-var $ = function(id){ return document.getElementById(id); };
-var p2 = function(n){ return String(n).padStart(2,'0'); };
-var hm = function(ms){ var d = new Date(ms); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
-var dayKey = function(d){ return d.getFullYear() + '-' + p2(d.getMonth()+1) + '-' + p2(d.getDate()); };
-function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-$('mins').textContent = TRAVEL_MIN;
+/* ===== 工具 ===== */
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2,'0');
+const hm = t => { const d=new Date(t); return p2(d.getHours())+':'+p2(d.getMinutes()); };
+const dayStr = d => d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function pickNo(code){
+  const m = /^[A-Z](\d{6})(\d+(?:-\d+)*)/i.exec(String(code).replace(/\s+/g,''));
+  return m ? m[2] : '';
+}
+const RUNNER = RUNNER_IMG ? '<img src="'+esc(RUNNER_IMG)+'" alt="">' :
+ '<svg viewBox="0 0 52 44"><line class="la" x1="22" y1="34" x2="22" y2="42" stroke="#ffc233" stroke-width="3.5" stroke-linecap="round"/>'+
+ '<line class="lb" x1="30" y1="34" x2="30" y2="42" stroke="#ffc233" stroke-width="3.5" stroke-linecap="round"/>'+
+ '<ellipse cx="26" cy="21" rx="15" ry="14" fill="#fff6dc"/><circle cx="31" cy="18" r="1.9" fill="#222"/><circle cx="38" cy="18" r="1.9" fill="#222"/>'+
+ '<ellipse cx="29" cy="23.5" rx="2.6" ry="1.6" fill="#ff9fa8"/><path d="M33 23 q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+
+ '<rect x="3" y="16" width="13" height="15" rx="2" fill="#fff" stroke="#37d67a" stroke-width="1.6"/><path d="M9.5 20v7M6 23.5h7" stroke="#37d67a" stroke-width="2"/></svg>';
 
-/* 條碼：1 碼英文 + YYMMDD + 領藥號(可帶 -後綴) + 可選「*袋序」 */
-function parse(code){
-  var m = /^[A-Za-z](\d{2})(\d{2})(\d{2})(\d+(?:-\d+)*)\s*(?:\*\s*(\d+))?$/.exec(String(code).trim());
-  return m ? { date: '20' + m[1] + m[2] + m[3], no: m[4] } : null;
+/* ===== 資料 ===== */
+let api = '', rows = [], lastOk = 0, lastDay = '', failed = false;
+const DEMO = /[?&]demo/.test(location.search);
+
+async function findApi(){
+  try{
+    const t = await (await fetch(SOURCE_PAGE+'?_='+Date.now(),{cache:'no-store'})).text();
+    const m = /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.exec(t);
+    if(m){ api = m[0]; try{localStorage.setItem('boardApi',api);}catch(e){} return; }
+  }catch(e){}
+  if(!api){ try{ api = localStorage.getItem('boardApi')||''; }catch(e){} }
+  if(!api) api = FALLBACK_API;
 }
 
-var items = [];          // [{key,no,ts,bags}]　同一領藥號合併成一列
-var seen = {};           // 已出現過的 key（新進列閃一下）
-var lastOk = 0, failed = false;
-
-function build(rows){
-  var map = {};
-  rows.forEach(function(r){
-    var ts = Number(r.ts) || 0, code = String(r.code || '').toUpperCase();
-    if (!ts || !code) return;
-    var p = parse(code), key = p ? p.date + '|' + p.no : code;
-    var it = map[key] || (map[key] = { key: key, no: p ? p.no : code, ts: 0, codes: {} });
-    it.codes[code] = 1;
-    if (ts > it.ts) it.ts = ts;          // 同一領藥號多袋／重刷：以最後一次刷入起算
-  });
-  items = Object.keys(map).map(function(k){ var it = map[k]; it.bags = Object.keys(it.codes).length; return it; });
-}
-
-function draw(){
-  var now = Date.now(), d = new Date(now);
-  $('date').textContent = d.getFullYear() + '/' + p2(d.getMonth()+1) + '/' + p2(d.getDate());
-  $('date').appendChild(el('span', '', '星期' + '日一二三四五六'[d.getDay()]));
-  $('clock').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes());
-  $('clock').appendChild(el('i', '', p2(d.getSeconds())));
-
-  var live = items.filter(function(i){ return i.ts + TRAVEL > now; }).sort(function(a,b){ return a.ts - b.ts; });   // 先刷的先到，排最上
-  var done = items.filter(function(i){ return i.ts + TRAVEL <= now; }).sort(function(a,b){ return b.ts - a.ts; });  // 最新送達在最上
-
-  var L = $('live'); L.textContent = '';
-  L.style.setProperty('--s', Math.min(1, 3 / Math.max(3, Math.min(live.length, MAX_LIVE))));
-  $('liveN').textContent = live.length ? live.length + ' 件' : '';
-  if (!live.length){
-    var idle = el('div', 'idle', '目前沒有傳送中的藥品'); idle.appendChild(el('small', '', '刷入藥袋條碼後會自動出現')); L.appendChild(idle);
+async function load(){
+  const today = dayStr(new Date());
+  if(DEMO){ rows = demoRows(); lastOk = Date.now(); return; }
+  try{
+    if(!api) await findApi();
+    const r = await fetch(api+'?day='+today+'&_='+Date.now(),{cache:'no-store'});
+    const d = await r.json();
+    const list = Array.isArray(d) ? d : (d.rows||[]);
+    if(d && d.ok===false) throw new Error(d.error);
+    const byNo = new Map();
+    list.forEach(x=>{
+      const code = x.code||x['條碼']||'', ts = Number(x.ts||x['時間戳']);
+      const no = pickNo(code) || x.no || x['領藥號'] || '';
+      if(!no || !ts) return;
+      const old = byNo.get(no);
+      if(!old || ts>old.ts) byNo.set(no,{no:String(no),ts});     // 同一領藥號重複刷入，取最後一次
+    });
+    rows = [...byNo.values()]; lastOk = Date.now(); lastDay = today; failed = false;
+  }catch(e){
+    failed = true; api = ''; // 下次重新向刷入工具查後端網址
+    if(lastDay!==today) rows = [];
   }
-  live.slice(0, MAX_LIVE).forEach(function(i){
-    var left = i.ts + TRAVEL - now, soon = left <= 60000;
-    var row = el('div', 'row' + (soon ? ' soon' : '') + (seen[i.key] === i.ts ? '' : ' in'));
-    seen[i.key] = i.ts;
-    var no = el('div', 'no num' + (i.no.length > 6 ? ' long' : ''), i.no); if (i.bags > 1) no.appendChild(el('small', '', i.bags + ' 袋'));
-    var t1 = el('div', 't num', hm(i.ts)); t1.appendChild(el('em', '', '已出發'));
-    var eta = el('div', 'eta');
-    if (soon) eta.textContent = '即將抵達';
-    else { eta.append('約'); eta.appendChild(el('b', '', Math.ceil(left / 60000))); eta.append('分鐘抵達'); }
-    var bar = el('div', 'bar'); bar.style.width = Math.max(0, Math.min(100, (1 - left / TRAVEL) * 100)) + '%';
-    row.append(no, t1, el('div', 't due num', hm(i.ts + TRAVEL)), eta, bar);
-    L.appendChild(row);
+}
+function demoRows(){
+  const n=Date.now(), a=[['13841',.6],['13759',2.4],['12318-1',4.1]];
+  for(let i=0;i<13;i++) a.push([String(13600+i*7),7+i*6]);
+  return a.map(x=>({no:x[0],ts:n-x[1]*60000}));
+}
+
+/* ===== 畫面 ===== */
+function render(){
+  const now = new Date(), t = now.getTime(), wk='日一二三四五六'[now.getDay()];
+  $('date').textContent = now.getFullYear()+'/'+p2(now.getMonth()+1)+'/'+p2(now.getDate())+'（'+wk+'）';
+  $('clock').textContent = p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds());
+  const stale = !lastOk || t-lastOk > POLL_SEC*3000;
+  $('net').className = 'net'+((stale&&lastOk)||(failed&&!lastOk)?' bad':'');
+  $('net').textContent = !lastOk ? (failed ? '⚠ 讀不到試算表（預覽視窗會擋連線，請用瀏覽器直接開啟本檔）' : '連線中…') : stale ? '⚠ 連線中斷，顯示 '+hm(lastOk)+' 的資料' : '● 已連線 '+hm(lastOk)+(DEMO?'（示範資料）':'');
+
+  const span = TRAVEL_MIN*60000;
+  const go   = rows.filter(r=>t < r.ts+span).sort((a,b)=>a.ts-b.ts);      // 依刷入時間排列
+  const done = rows.filter(r=>t >= r.ts+span).sort((a,b)=>b.ts-a.ts);     // 最新到達在前
+
+  $('goN').textContent = go.length ? go.length+' 筆運送中' : '';
+  $('goList').innerHTML = go.length ? go.slice(0,MAX_GO).map(r=>{
+    const left = r.ts+span-t, min = Math.ceil(left/60000), pct = Math.max(0,Math.min(100,(t-r.ts)/span*100));
+    const eta = left<=45000 ? '即將抵達' : '約<b class="num">'+min+'</b>分鐘抵達';
+    return '<div class="trip"><div class="r1"><span class="no num">'+esc(r.no)+'</span><span class="eta">'+eta+'</span></div>'+
+      '<div class="r2 num"><span>刷入時間</span>'+hm(r.ts)+'<i>→</i><span>預計送達</span>'+hm(r.ts+span)+'</div>'+
+      '<div class="track"><div class="fill" style="width:'+pct+'%"></div><div class="run" style="left:'+(4+pct*.92)+'%">'+RUNNER+'</div></div></div>';
+  }).join('') + (go.length>MAX_GO ? '<div class="more">另有 '+(go.length-MAX_GO)+' 筆運送中</div>' : '')
+  : '<div class="empty">目前沒有運送中的藥品</div>';
+
+  $('doneN').textContent = '今日 '+done.length+' 筆';
+  let h = done.slice(0,DONE_SLOTS).map(r=>
+    '<div class="arr"><span class="no num">'+esc(r.no)+'</span><span class="at">已到達<b class="num">'+hm(r.ts+span)+'</b></span></div>').join('');
+  for(let i=done.length;i<DONE_SLOTS;i++) h += '<div class="arr blank"></div>';
+  $('doneList').innerHTML = h;
+}
+
+/* 左欄的跑步動畫每秒重畫會重置，因此只在內容變動時才重建；位置用 CSS 過場 */
+let sig = '';
+function tick(){
+  const t=Date.now(), span=TRAVEL_MIN*60000;
+  const s = rows.map(r=>r.no+(t<r.ts+span?'g':'d')).join(',');
+  if(s!==sig){ sig=s; render(); return; }
+  // 只更新數字與位置
+  const now=new Date();
+  $('clock').textContent = p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds());
+  const go = rows.filter(r=>t<r.ts+span).sort((a,b)=>a.ts-b.ts).slice(0,MAX_GO);
+  document.querySelectorAll('.trip').forEach((el,i)=>{
+    const r=go[i]; if(!r) return;
+    const left=r.ts+span-t, pct=Math.max(0,Math.min(100,(t-r.ts)/span*100));
+    el.querySelector('.eta').innerHTML = left<=45000 ? '即將抵達' : '約<b class="num">'+Math.ceil(left/60000)+'</b>分鐘抵達';
+    el.querySelector('.fill').style.width = pct+'%';
+    el.querySelector('.run').style.left = (4+pct*.92)+'%';
   });
-  if (live.length > MAX_LIVE) L.appendChild(el('div', 'more', '還有 ' + (live.length - MAX_LIVE) + ' 件傳送中'));
-
-  var D = $('done'); D.textContent = '';
-  $('doneN').textContent = '今日 ' + done.length + ' 件';
-  if (!done.length) D.appendChild(el('div', 'none', '今天還沒有紀錄'));
-  done.slice(0, MAX_DONE).forEach(function(i){
-    var r = el('div', 'd' + (now - (i.ts + TRAVEL) < 60000 ? ' new' : ''));
-    var no = el('div', 'no num' + (i.no.length > 6 ? ' long' : ''), i.no); if (i.bags > 1) no.appendChild(el('small', '', i.bags + ' 袋'));
-    var at = el('div', 'at'); at.appendChild(el('b', '', hm(i.ts + TRAVEL)));
-    r.append(no, at); D.appendChild(r);
-  });
-
-  var st = $('st');
-  if (DEMO){ st.textContent = '示範資料（網址拿掉 ?demo=1 即為正式）'; st.className = ''; }
-  else if (!lastOk){ st.textContent = failed ? '讀不到試算表，重試中…' : '連線中…'; st.className = failed ? 'err' : ''; }
-  else if (failed || now - lastOk > POLL_SEC * 3000){ st.textContent = '連線中斷，畫面停在 ' + hm(lastOk) + ' 的資料，重試中…'; st.className = 'err'; }
-  else { st.textContent = '已連線　每 ' + POLL_SEC + ' 秒更新　最後更新 ' + hm(lastOk) + ':' + p2(new Date(lastOk).getSeconds()); st.className = ''; }
+  if(now.getSeconds()===0) render();
 }
 
-function load(){
-  if (DEMO) return;
-  var ctl = new AbortController(), t = setTimeout(function(){ ctl.abort(); }, 15000);
-  fetch(API + '?day=' + dayKey(new Date()) + '&_=' + Date.now(), { signal: ctl.signal, redirect: 'follow' })
-    .then(function(r){ return r.json(); })
-    .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || 'bad'); build(j.rows || []); lastOk = Date.now(); failed = false; })
-    .catch(function(){ failed = true; })
-    .then(function(){ clearTimeout(t); draw(); });
-}
-
-if (DEMO){
-  var n = Date.now(), m = 60000, ymd = dayKey(new Date()).replace(/-/g,'').slice(2);
-  build([[13841,2.9],[12318,1.6,'-1'],[14022,.3],[13507,4.4],[13260,7],[12984,12],[12733,21],[12501,35],[12377,52]].map(function(x){
-    return { code: 'O' + ymd + x[0] + (x[2] || '') + ' *1', ts: n - x[1] * m };
-  }).concat([{ code: 'O' + ymd + '12318-1 *2', ts: n - 1.5 * m }]));
-}
-draw(); load();
-setInterval(draw, 1000);
-setInterval(load, POLL_SEC * 1000);
+(async function(){
+  render();
+  await load(); sig=''; tick();
+  setInterval(tick,1000);
+  setInterval(async()=>{ await load(); sig=''; tick(); }, POLL_SEC*1000);
+  setInterval(()=>{ api=''; }, 600000);   // 每 10 分鐘重新確認後端網址
 })();
 </script>
 </body>
