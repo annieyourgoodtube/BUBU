@@ -69,6 +69,8 @@ section{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-widt
   padding:0 calc(var(--u)*2);border-top:calc(var(--u)*.2) solid var(--line);white-space:nowrap}
 .cell:nth-child(5n+1){border-top:0}
 .cell:nth-child(n+6){border-left:calc(var(--u)*.2) solid var(--line)}
+.cell{animation:flip .5s ease-out}
+@keyframes flip{from{opacity:0;transform:translateY(12%)}to{opacity:1;transform:none}}
 .cell .no{font-size:calc(var(--u)*6.6);font-weight:700;line-height:1.15}
 .cell .at{font-size:calc(var(--u)*3.6);color:var(--ok);font-weight:700;text-align:right;line-height:1.3}
 .cell .at .num{font-size:1.35em;margin-left:.2em}
@@ -129,7 +131,9 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:calc(va
 const API_URL = 'https://script.google.com/macros/s/AKfycbyAmS2i72g10Py3MxnfPwuHcdXdY4RzQsw7anPJ6_RsUltDVVmWlABNvaPGCjmabSYc/exec';
 const TRAVEL_MIN = 5;      // 預計送達 = 刷入時間 + 5 分鐘
 const REFRESH_SEC = 10;    // 每 10 秒讀一次試算表
-const DONE_SHOW = 10;      // 右邊顯示筆數（兩排 × 5）
+const DONE_SHOW = 10;      // 右邊每頁筆數（兩排 × 5）
+const DONE_MIN = 20;       // 右邊只顯示到達後 20 分鐘內的資料
+const PAGE_SEC = 8;        // 右邊每 8 秒翻頁
 const MIN_ROWS = 5, MAX_ROWS = 8;
 
 const qs = new URLSearchParams(location.search);
@@ -178,7 +182,7 @@ function tick(){
   $('time').textContent = p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
 
   const going = items.filter(x=>x.eta>now).sort((a,b)=>a.ts-b.ts);     // 依刷入時間排列
-  const done  = items.filter(x=>x.eta<=now).sort((a,b)=>b.eta-a.eta);  // 最新到達在最前
+  const done  = items.filter(x=>x.eta<=now && x.eta>now-DONE_MIN*60000).sort((a,b)=>b.eta-a.eta);  // 最新到達在最前
 
   /* ---- 左：已出發 ---- */
   const gl = $('golist');
@@ -212,16 +216,18 @@ function tick(){
 
   /* ---- 右：預計已到達 ---- */
   const dl = $('donelist');
-  const ds = done.slice(0,DONE_SHOW);
-  const dsig = ds.map(x=>x.no+'@'+x.eta).join('|');
+  const pages = Math.max(1,Math.ceil(done.length/DONE_SHOW));
+  const page = Math.floor(now/(PAGE_SEC*1000))%pages;
+  const ds = done.slice(page*DONE_SHOW,(page+1)*DONE_SHOW);
+  const dsig = page+'/'+pages+':'+ds.map(x=>x.no+'@'+x.eta).join('|');
   if(dl.dataset.sig!==dsig){
     dl.dataset.sig = dsig;
     dl.innerHTML = ds.length ? ds.map(x=>
       '<div class="cell"><span class="no num"></span><span class="at">已到達<span class="num">'+hm(x.eta)+'</span></span></div>').join('')
-      : '<div class="empty" style="grid-column:1/-1">今日尚無已到達紀錄</div>';
+      : '<div class="empty" style="grid-column:1/-1">近 '+DONE_MIN+' 分鐘內沒有已到達的藥品</div>';
     dl.querySelectorAll('.cell').forEach((el,i)=>{ el.querySelector('.no').textContent = ds[i].no; });
   }
-  $('donecount').textContent = done.length ? '今日共 '+done.length+' 筆' : '';
+  $('donecount').textContent = done.length ? '近 '+DONE_MIN+' 分鐘 '+done.length+' 筆'+(pages>1?'　第 '+(page+1)+' / '+pages+' 頁':'') : '';
 
   /* ---- 狀態 ---- */
   const st = $('stat');
@@ -236,7 +242,7 @@ function demoRows(){
   if(!demoBase){
     const now=Date.now(), n=+qs.get('demo')||4, out=[];
     for(let i=0;i<n;i++) out.push({code:'O261203'+(13841+i*7)+(i===1?'-1':'')+' *1', ts: now-(4.6-i*4.4/Math.max(1,n-1))*60000});
-    for(let i=0;i<14;i++) out.push({code:'O261203'+(12318+i*11), ts: now-(8+i*9)*60000});
+    for(let i=0;i<14;i++) out.push({code:'O261203'+(12318+i*11), ts: now-(8+i*1.3)*60000});
     demoBase=out;
   }
   return demoBase;
